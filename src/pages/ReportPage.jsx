@@ -1,0 +1,256 @@
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
+import { REPORT_TYPES, COUNT_OPTIONS } from '../data/reportTypes.js';
+import { addSighting, resizePhoto } from '../data/sightingsService.js';
+import { pinIcon, SARASOTA_CENTER } from '../components/SightingsMap.jsx';
+import { Camera, Crosshair } from '../components/Icons.jsx';
+
+const pad = (n) => String(n).padStart(2, '0');
+function nowParts() {
+  const d = new Date();
+  return {
+    date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+    time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+  };
+}
+
+function ClickToPlace({ onPick }) {
+  useMapEvents({ click: (e) => onPick({ lat: e.latlng.lat, lng: e.latlng.lng }) });
+  return null;
+}
+
+function FlyTo({ position }) {
+  const map = useMap();
+  useEffect(() => {
+    if (position) map.flyTo([position.lat, position.lng], Math.max(map.getZoom(), 15), { duration: 0.6 });
+  }, [position, map]);
+  return null;
+}
+
+const TONE_VAR = { sighting: '--color-sighting', pet: '--color-pet', bold: '--color-bold', sick: '--color-sick' };
+
+export default function ReportPage() {
+  const navigate = useNavigate();
+  const fileInput = useRef(null);
+  const [position, setPosition] = useState(null);
+  const [flyTarget, setFlyTarget] = useState(null);
+  const [locating, setLocating] = useState(false);
+  const [{ date, time }, setWhen] = useState(nowParts);
+  const [type, setType] = useState('sighting');
+  const [count, setCount] = useState('1');
+  const [neighborhood, setNeighborhood] = useState('');
+  const [notes, setNotes] = useState('');
+  const [photo, setPhoto] = useState(null);
+  const [anonymous, setAnonymous] = useState(true);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  function useMyLocation() {
+    if (!navigator.geolocation) {
+      setError('Your browser can’t share its location. Tap the map instead.');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setPosition(p);
+        setFlyTarget(p);
+        setLocating(false);
+        setError('');
+      },
+      () => {
+        setLocating(false);
+        setError('We couldn’t get your location. Tap the map where you saw the coyote.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  async function onPhoto(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setPhoto(await resizePhoto(file));
+      setError('');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    if (!position) {
+      setError('Please tap the map (or use your location) to show where you saw it.');
+      return;
+    }
+    setSaving(true);
+    const seenAt = new Date(`${date}T${time || '12:00'}`).toISOString();
+    const saved = await addSighting({
+      lat: position.lat,
+      lng: position.lng,
+      neighborhood: neighborhood.trim(),
+      seenAt,
+      type,
+      count,
+      notes: notes.trim(),
+      photo,
+      anonymous,
+      reporterName: anonymous ? '' : name.trim(),
+      email: email.trim(),
+    });
+    navigate(`/sighting/${saved.id}`, { state: { justSubmitted: true } });
+  }
+
+  return (
+    <div className="page-narrow">
+      <h1 className="page-title">Report a sighting</h1>
+      <p className="page-intro">It takes about a minute. No account needed.</p>
+
+      <form className="form" onSubmit={onSubmit} noValidate>
+        <fieldset className="fieldset">
+          <legend>1. Where did you see it?</legend>
+          <div className="picker-map">
+            <MapContainer center={SARASOTA_CENTER} zoom={12} style={{ height: '100%' }}>
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+              <ClickToPlace onPick={setPosition} />
+              {flyTarget && <FlyTo position={flyTarget} />}
+              {position && (
+                <Marker
+                  position={[position.lat, position.lng]}
+                  icon={pinIcon('new')}
+                  draggable
+                  eventHandlers={{ dragend: (e) => setPosition(e.target.getLatLng()) }}
+                />
+              )}
+            </MapContainer>
+          </div>
+          <p className="picker-hint">
+            {position ? 'Pin placed. Drag it or tap again to adjust.' : 'Tap the map where you saw the coyote.'}
+          </p>
+          <button type="button" className="btn btn--outline btn--block" onClick={useMyLocation} disabled={locating}>
+            <Crosshair /> {locating ? 'Finding you…' : 'Use my current location'}
+          </button>
+          <label className="field" style={{ marginTop: 14 }}>
+            <span>
+              Neighborhood or nearest street <span className="optional">(optional)</span>
+            </span>
+            <input className="input" value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="e.g. Laurel Park, or S Orange Ave & Morrill St" />
+          </label>
+        </fieldset>
+
+        <fieldset className="fieldset">
+          <legend>2. When?</legend>
+          <div className="row">
+            <label className="field">
+              Date
+              <input className="input" type="date" value={date} onChange={(e) => setWhen((w) => ({ ...w, date: e.target.value }))} required />
+            </label>
+            <label className="field">
+              Time
+              <input className="input" type="time" value={time} onChange={(e) => setWhen((w) => ({ ...w, time: e.target.value }))} />
+            </label>
+          </div>
+          <button type="button" className="chip" style={{ marginTop: 10 }} onClick={() => setWhen(nowParts())}>
+            Just now
+          </button>
+        </fieldset>
+
+        <fieldset className="fieldset">
+          <legend>3. What happened?</legend>
+          <div className="type-options">
+            {REPORT_TYPES.map((t) => (
+              <button type="button" key={t.id} className="type-option" aria-pressed={type === t.id} onClick={() => setType(t.id)}>
+                <span className="type-option__dot" style={{ background: `var(${TONE_VAR[t.tone]})` }} />
+                <span>
+                  <span className="type-option__label">{t.label}</span>
+                  <span className="type-option__sub">{t.description}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="fieldset">
+          <legend>How many coyotes?</legend>
+          <div className="count-options">
+            {COUNT_OPTIONS.map((c) => (
+              <button type="button" key={c} className="chip" aria-pressed={count === c} onClick={() => setCount(c)}>
+                {c}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="fieldset">
+          <legend>
+            4. Photo <span className="optional">(optional)</span>
+          </legend>
+          <input ref={fileInput} type="file" accept="image/*" className="visually-hidden" onChange={onPhoto} id="photo-input" />
+          {photo ? (
+            <div className="photo-preview">
+              <img src={photo} alt="Your photo" />
+              <button type="button" className="btn btn--outline" onClick={() => setPhoto(null)}>
+                Remove
+              </button>
+            </div>
+          ) : (
+            <button type="button" className="dropzone" onClick={() => fileInput.current?.click()}>
+              <Camera />
+              <strong>Take or upload a photo</strong>
+              <span className="dropzone__sub">Location data is stripped from your photo before it’s saved.</span>
+            </button>
+          )}
+        </fieldset>
+
+        <label className="field">
+          <span className="field-title" style={{ marginBottom: 0 }}>
+            Anything else?
+          </span>
+          <textarea className="input" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. Crossed the road toward the golf course, looked healthy" />
+        </label>
+
+        <div className="privacy-box">
+          <label className="switch-row">
+            <span>
+              <strong>Post anonymously</strong>
+              <small>Your name never appears on the map</small>
+            </span>
+            <input type="checkbox" className="switch" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
+          </label>
+          {!anonymous && (
+            <label className="field">
+              First name to show
+              <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
+            </label>
+          )}
+          <label className="field">
+            <span>
+              Email for follow-up <span className="optional">(optional, never shown)</span>
+            </span>
+            <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+          </label>
+        </div>
+
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <button type="submit" className="btn btn--accent btn--block" style={{ minHeight: 56, fontSize: 18 }} disabled={saving}>
+          {saving ? 'Saving…' : 'Submit sighting'}
+        </button>
+        <p className="form-note">
+          Exact spots are rounded to about a block on the public map. Aggressive coyote? Call FWC at 888-404-3922.
+        </p>
+      </form>
+    </div>
+  );
+}

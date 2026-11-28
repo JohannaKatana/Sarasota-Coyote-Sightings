@@ -1,0 +1,51 @@
+/*
+ * THEME — change the site's colors and fonts here.
+ * Every page and component reads these variables, so editing a value
+ * below updates the whole site.
+ */
+:root {
+  /* Fonts */
+  --font-heading: 'Source Serif 4', Georgia, serif;
+  --font-body: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Brand palette: "Florida Scrub + Sunset" */
+  --color-olive: #384437;        /* header, footer, primary buttons */
+  --color-olive-dark: #2a3329;   /* hover on olive */
+  --color-terracotta: #a65e37;   /* "Report a Sighting" button (white text passes contrast) */
+  --color-terracotta-dark: #8c4d2c;
+  --color-terracotta-light: #c18c65;
+  --color-sand: #e9d9c3;         /* icon chips, tints */
+  --color-linen: #faf7f0;        /* stat cards, safety box */
+  --color-sage: #78816a;         /* spare accent */
+  --color-sunrise: #fce8d4;      /* hero scrim */
+
+  /* Neutrals */
+  --color-bg: #ffffff;
+  --color-text: #232a22;
+  --color-text-muted: #555c50;
+  --color-text-soft: #4a5045;
+  --color-border: #e8e2d6;
+  --color-border-strong: #d9d2c4;
+
+  /* Report types (map pins, badges, legend) */
+  --color-sighting: #c07a45;
+  --color-sighting-bg: #f6e6d6;
+  --color-sighting-text: #7a4520;
+  --color-pet: #2f6690;
+  --color-pet-bg: #e2ecf4;
+  --color-pet-text: #24537a;
+  --color-bold: #7a2e22;
+  --color-bold-bg: #f5e1dd;
+  --color-bold-text: #7a2e22;
+  --color-sick: #8a8f86;
+  --color-sick-bg: #eceee9;
+  --color-sick-text: #4a5045;
+
+  /* Shape */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+  --shadow-card: 0 8px 24px rgba(35, 42, 34, 0.12);
+  --max-width: 1200px;
+}
