@@ -75,7 +75,15 @@ export default function HomePage() {
         </div>
         )}
 
-        <div className="map-and-list" style={{ marginTop: SHOW_STATS ? 20 : 40 }}>
+        <section className="intro" aria-label="About coyotes in Sarasota">
+          <p>
+            Coyotes are part of the Sarasota landscape. You might spot one in a park, on a golf course, or at the edge of
+            your neighborhood. Most want nothing to do with people. A little awareness helps everyone, including pets and
+            wildlife, stay safe. This site gives you a simple way to share sightings and see what’s been reported nearby.
+          </p>
+        </section>
+
+        <div className="map-and-list" style={{ marginTop: 28 }}>
           <section className="card map-card" aria-labelledby="map-title">
             <div className="map-card__head">
               <h2 id="map-title">Sightings Map</h2>
