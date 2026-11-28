@@ -51,6 +51,13 @@ $$;
 alter table public.sightings enable row level security;
 alter table public.admins enable row level security;
 
+-- Table permissions (the rules below still decide which rows each person can touch).
+grant usage on schema public to anon, authenticated;
+grant insert on public.sightings to anon, authenticated;
+grant select, update, delete on public.sightings to authenticated;
+grant select on public.admins to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- Anyone can submit a report, but it always starts as "pending".
 drop policy if exists "Anyone can submit a pending report" on public.sightings;
 create policy "Anyone can submit a pending report"
