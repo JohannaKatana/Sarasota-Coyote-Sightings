@@ -1129,3 +1129,50 @@ textarea.input {
   white-space: nowrap;
   padding: 8px 6px;
 }
+
+/* ---------- Admin ---------- */
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.admin-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 16px;
+}
+.admin-card__photo {
+  width: 200px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  flex: none;
+}
+.admin-card__photo--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-linen);
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+.admin-card__body {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.admin-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+@media (max-width: 520px) {
+  .admin-card__photo {
+    width: 100%;
+    height: 200px;
+  }
+}

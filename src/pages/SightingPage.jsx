@@ -47,8 +47,12 @@ export default function SightingPage() {
   const pending = sighting.status === 'pending';
 
   async function onConfirm() {
-    await confirmSighting(sighting.id);
-    setSighting({ ...sighting, confirmations: sighting.confirmations + 1, confirmedByMe: true });
+    try {
+      await confirmSighting(sighting.id);
+      setSighting({ ...sighting, confirmations: sighting.confirmations + 1, confirmedByMe: true });
+    } catch {
+      setShareMsg('Try again');
+    }
   }
 
   async function onShare() {
@@ -103,7 +107,7 @@ export default function SightingPage() {
         {sighting.notes && <p className="detail__notes">{sighting.notes}</p>}
 
         <div className="detail__actions">
-          <button className="btn btn--primary" style={{ flex: 1 }} onClick={onConfirm} disabled={sighting.confirmedByMe}>
+          <button className="btn btn--primary" style={{ flex: 1 }} onClick={onConfirm} disabled={sighting.confirmedByMe || pending}>
             {sighting.confirmedByMe ? 'Thanks for confirming' : 'I saw it too'} · {sighting.confirmations}
           </button>
           <button className="btn btn--outline" onClick={onShare} aria-label="Share this report">

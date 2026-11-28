@@ -9,6 +9,8 @@ import MapPage from './pages/MapPage.jsx';
 import RecentPage from './pages/RecentPage.jsx';
 import LivingPage from './pages/LivingPage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
+import { isLive } from './data/supabaseClient.js';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -37,7 +39,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
-      <div className="demo-banner">Preview version: the map shows sample reports until the database is connected.</div>
+      {!isLive && <div className="demo-banner">Preview version: the map shows sample reports until the database is connected.</div>}
       <Header />
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -47,6 +49,7 @@ export default function App() {
         <Route path="/recent" element={<RecentPage />} />
         <Route path="/living-with-coyotes" element={<LivingPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />

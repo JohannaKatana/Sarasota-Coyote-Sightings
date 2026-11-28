@@ -1,14 +1,16 @@
 // All reading and writing of sightings goes through this file.
 //
-// Right now it uses the sample data plus the visitor's own browser storage
-// (localStorage), so new reports only show up for the person who made them.
-// When the Supabase database is connected, only the functions in this file
-// need to change; the pages stay the same.
+// When Supabase is connected (see supabaseClient.js), reports are saved to the
+// database and only approved ones appear publicly. Without it, the site shows
+// sample data. Either way, a visitor's own pending reports are remembered in
+// their browser so they can see what they submitted while it awaits review.
 
 import { SAMPLE_SIGHTINGS } from './sampleSightings.js';
+import { supabase, isLive } from './supabaseClient.js';
 
-const STORAGE_KEY = 'scs-local-sightings';
+const MY_REPORTS_KEY = 'scs-my-reports';
 const CONFIRM_KEY = 'scs-confirmations';
+const PHOTO_BUCKET = 'sighting-photos';
 
 function readLocal(key, fallback) {
   try {
@@ -23,15 +25,52 @@ function writeLocal(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Storage full or blocked (private mode): the report still works for this visit.
+    // Storage full or blocked (private mode): the report still goes through.
   }
 }
 
-function allSightings() {
-  const local = readLocal(STORAGE_KEY, []);
-  const extraConfirms = readLocal(CONFIRM_KEY, {});
-  return [...local, ...SAMPLE_SIGHTINGS]
-    .map((s) => ({ ...s, confirmations: (s.confirmations ?? 0) + (extraConfirms[s.id] ? 1 : 0), confirmedByMe: !!extraConfirms[s.id] }))
+// Database rows use snake_case; the pages use camelCase.
+export function fromRow(r) {
+  return {
+    id: r.id,
+    createdAt: r.created_at,
+    seenAt: r.seen_at,
+    lat: r.lat,
+    lng: r.lng,
+    neighborhood: r.neighborhood ?? '',
+    type: r.type,
+    count: r.count,
+    notes: r.notes ?? '',
+    photo: r.photo_url ?? null,
+    anonymous: r.anonymous,
+    reporterName: r.reporter_name ?? '',
+    email: r.email ?? '',
+    status: r.status ?? 'approved',
+    confirmations: r.confirmations ?? 0,
+  };
+}
+
+async function fetchPublished() {
+  if (!isLive) return SAMPLE_SIGHTINGS;
+  const { data, error } = await supabase.from('public_sightings').select('*').order('seen_at', { ascending: false }).limit(2000);
+  if (error) {
+    console.error('Could not load sightings', error);
+    return [];
+  }
+  return data.map(fromRow);
+}
+
+function withMine(published) {
+  const confirms = readLocal(CONFIRM_KEY, {});
+  const publishedIds = new Set(published.map((s) => s.id));
+  // My reports that haven't been approved yet (approved ones already come from the database).
+  const myPending = readLocal(MY_REPORTS_KEY, []).filter((s) => !publishedIds.has(s.id));
+  return [...myPending, ...published]
+    .map((s) => ({
+      ...s,
+      confirmations: s.confirmations + (!isLive && confirms[s.id] ? 1 : 0),
+      confirmedByMe: !!confirms[s.id],
+    }))
     .sort((a, b) => new Date(b.seenAt) - new Date(a.seenAt));
 }
 
@@ -41,28 +80,82 @@ export function publicLocation(s) {
 }
 
 export async function getSightings() {
-  return allSightings();
+  return withMine(await fetchPublished());
 }
 
 export async function getSighting(id) {
-  return allSightings().find((s) => s.id === id) ?? null;
+  return (await getSightings()).find((s) => s.id === id) ?? null;
+}
+
+async function dataUrlToBlob(dataUrl) {
+  const res = await fetch(dataUrl);
+  return res.blob();
+}
+
+function newId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
 }
 
 export async function addSighting(report) {
-  const sighting = {
+  const id = newId();
+  let photoUrl = null;
+
+  if (isLive && report.photo) {
+    const blob = await dataUrlToBlob(report.photo);
+    const path = `${id}.jpg`;
+    const { error: upErr } = await supabase.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
+    if (upErr) throw new Error('Your photo could not be uploaded. Try again, or submit without it.');
+    photoUrl = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+
+  if (isLive) {
+    const { error } = await supabase.from('sightings').insert({
+      id,
+      seen_at: report.seenAt,
+      lat: report.lat,
+      lng: report.lng,
+      neighborhood: report.neighborhood || null,
+      type: report.type,
+      count: report.count,
+      notes: report.notes || null,
+      photo_url: photoUrl,
+      anonymous: report.anonymous,
+      reporter_name: report.anonymous ? null : report.reporterName || null,
+      email: report.email || null,
+    });
+    if (error) {
+      console.error(error);
+      throw new Error('Your report could not be saved. Please check your connection and try again.');
+    }
+  }
+
+  // Keep a copy in this browser so the reporter sees it while it's pending.
+  // Emails are never stored in the browser copy.
+  const mine = {
     ...report,
-    id: 'local-' + Date.now().toString(36),
+    id,
+    email: '',
+    photo: photoUrl ?? report.photo,
     createdAt: new Date().toISOString(),
-    status: 'pending', // a moderator approves it before everyone can see it
+    status: 'pending',
     confirmations: 0,
   };
-  const local = readLocal(STORAGE_KEY, []);
-  writeLocal(STORAGE_KEY, [sighting, ...local]);
-  return sighting;
+  const existing = readLocal(MY_REPORTS_KEY, []).slice(0, 19);
+  writeLocal(MY_REPORTS_KEY, [mine, ...existing]);
+  return mine;
 }
 
 export async function confirmSighting(id) {
   const confirms = readLocal(CONFIRM_KEY, {});
+  if (confirms[id]) return;
+  if (isLive) {
+    const { error } = await supabase.rpc('confirm_sighting', { sighting_id: id });
+    if (error) throw error;
+  }
   confirms[id] = true;
   writeLocal(CONFIRM_KEY, confirms);
 }
@@ -77,8 +170,8 @@ export function milesBetween(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-/** Shrinks a photo in the browser before saving it, and drops its GPS data. */
-export function resizePhoto(file, maxSize = 1200) {
+/** Shrinks a photo in the browser before saving it, which also drops its GPS data. */
+export function resizePhoto(file, maxSize = 1600) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
@@ -93,8 +186,35 @@ export function resizePhoto(file, maxSize = 1200) {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('That file could not be read as an image.'));
+      reject(new Error('That file could not be read as an image. Try a JPEG or PNG photo.'));
     };
     img.src = url;
   });
+}
+
+// ---------- Admin (review queue) ----------
+
+export async function adminListReports(status) {
+  const { data, error } = await supabase
+    .from('sightings')
+    .select('*')
+    .eq('status', status)
+    .order(status === 'pending' ? 'created_at' : 'reviewed_at', { ascending: status === 'pending' })
+    .limit(200);
+  if (error) throw error;
+  return data.map(fromRow);
+}
+
+export async function adminSetStatus(id, status) {
+  const { error } = await supabase.from('sightings').update({ status, reviewed_at: new Date().toISOString() }).eq('id', id);
+  if (error) throw error;
+}
+
+export async function adminDelete(sighting) {
+  if (sighting.photo?.includes(`/${PHOTO_BUCKET}/`)) {
+    const path = sighting.photo.split(`/${PHOTO_BUCKET}/`)[1];
+    await supabase.storage.from(PHOTO_BUCKET).remove([path]);
+  }
+  const { error } = await supabase.from('sightings').delete().eq('id', sighting.id);
+  if (error) throw error;
 }

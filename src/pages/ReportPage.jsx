@@ -87,9 +87,16 @@ export default function ReportPage() {
       setError('Please tap the map (or use your location) to show where you saw it.');
       return;
     }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('That email address doesn’t look right. Fix it or leave it empty.');
+      return;
+    }
     setSaving(true);
+    setError('');
     const seenAt = new Date(`${date}T${time || '12:00'}`).toISOString();
-    const saved = await addSighting({
+    let saved;
+    try {
+      saved = await addSighting({
       lat: position.lat,
       lng: position.lng,
       neighborhood: neighborhood.trim(),
@@ -101,7 +108,12 @@ export default function ReportPage() {
       anonymous,
       reporterName: anonymous ? '' : name.trim(),
       email: email.trim(),
-    });
+      });
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+      return;
+    }
     navigate(`/sighting/${saved.id}`, { state: { justSubmitted: true } });
   }
 
