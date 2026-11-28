@@ -7,6 +7,9 @@ import { ArrowRight, MapPin, Calendar, Home, Clock } from '../components/Icons.j
 import useSightings, { withinDays } from '../hooks/useSightings.js';
 import { timeAgo } from '../utils/format.js';
 
+// Set to true to show the stat cards (total, recent, neighborhoods, last updated) again.
+const SHOW_STATS = false;
+
 const RANGES = [
   { label: '7 days', days: 7 },
   { label: '30 days', days: 30 },
@@ -56,6 +59,7 @@ export default function HomePage() {
       </section>
 
       <div className="container">
+        {SHOW_STATS && (
         <div className="stats">
           {stats.map(({ icon: Icon, value, label }) => (
             <div className="stat" key={label}>
@@ -69,8 +73,9 @@ export default function HomePage() {
             </div>
           ))}
         </div>
+        )}
 
-        <div className="map-and-list">
+        <div className="map-and-list" style={{ marginTop: SHOW_STATS ? 20 : 40 }}>
           <section className="card map-card" aria-labelledby="map-title">
             <div className="map-card__head">
               <h2 id="map-title">Sightings Map</h2>
