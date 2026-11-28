@@ -87,8 +87,12 @@ export default function ReportPage() {
       setError('Please tap the map (or use your location) to show where you saw it.');
       return;
     }
-    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('That email address doesn’t look right. Fix it or leave it empty.');
+    if (!email.trim()) {
+      setError('Please enter your email so we can follow up if needed. It’s never shown publicly.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('That email address doesn’t look right. Please check it.');
       return;
     }
     setSaving(true);
@@ -119,12 +123,15 @@ export default function ReportPage() {
 
   return (
     <div className="page-narrow">
-      <h1 className="page-title">Report a sighting</h1>
-      <p className="page-intro">It takes about a minute. No account needed.</p>
+      <h1 className="page-title">Report a coyote sighting in Sarasota</h1>
+      <p className="page-intro">Help document coyote activity across Sarasota County.</p>
 
       <form className="form" onSubmit={onSubmit} noValidate>
         <fieldset className="fieldset">
           <legend>1. Where did you see it?</legend>
+          <p className="picker-hint picker-hint--top">
+            {position ? 'Pin placed. Drag it or tap again to adjust.' : 'Tap the map where you saw the coyote.'}
+          </p>
           <div className="picker-map">
             <MapContainer center={SARASOTA_CENTER} zoom={12} style={{ height: '100%' }}>
               <TileLayer
@@ -143,10 +150,7 @@ export default function ReportPage() {
               )}
             </MapContainer>
           </div>
-          <p className="picker-hint">
-            {position ? 'Pin placed. Drag it or tap again to adjust.' : 'Tap the map where you saw the coyote.'}
-          </p>
-          <button type="button" className="btn btn--outline btn--block" onClick={useMyLocation} disabled={locating}>
+          <button type="button" className="btn btn--outline btn--block" style={{ marginTop: 12 }} onClick={useMyLocation} disabled={locating}>
             <Crosshair /> {locating ? 'Finding you…' : 'Use my current location'}
           </button>
           <label className="field" style={{ marginTop: 14 }}>
@@ -169,9 +173,6 @@ export default function ReportPage() {
               <input className="input" type="time" value={time} onChange={(e) => setWhen((w) => ({ ...w, time: e.target.value }))} />
             </label>
           </div>
-          <button type="button" className="chip" style={{ marginTop: 10 }} onClick={() => setWhen(nowParts())}>
-            Just now
-          </button>
         </fieldset>
 
         <fieldset className="fieldset">
@@ -244,9 +245,9 @@ export default function ReportPage() {
           )}
           <label className="field">
             <span>
-              Email for follow-up <span className="optional">(optional, never shown)</span>
+              Email <span className="optional">(required, never shown publicly)</span>
             </span>
-            <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+            <input className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
           </label>
         </div>
 

@@ -10,16 +10,10 @@ const base = {
   'aria-hidden': true,
 };
 
-export function PawLogo({ size = 38 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <ellipse cx="12" cy="16" rx="4.6" ry="3.9" />
-      <ellipse cx="5.6" cy="10.4" rx="1.9" ry="2.4" />
-      <ellipse cx="9.4" cy="6.3" rx="1.9" ry="2.5" />
-      <ellipse cx="14.6" cy="6.3" rx="1.9" ry="2.5" />
-      <ellipse cx="18.4" cy="10.4" rx="1.9" ry="2.4" />
-    </svg>
-  );
+// The site logo: the paw print image, colored by CSS (currentColor),
+// so it always matches the theme. Image file: public/images/paw-logo.png
+export function PawLogo({ size = 40 }) {
+  return <span className="paw-logo" style={{ width: size, height: size }} aria-hidden="true" />;
 }
 
 export const ArrowRight = (p) => (
