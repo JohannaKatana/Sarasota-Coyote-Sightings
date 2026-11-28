@@ -40,7 +40,7 @@ export default function HomePage() {
         <div className="hero__scrim" />
         <div className="container hero__content">
           <div className="hero__text">
-            <h1>Seen a coyote?</h1>
+            <h1>Have you seen a coyote?</h1>
             <p className="hero__tagline">Share. Learn. Coexist.</p>
             <p className="hero__lead">Help your neighbors stay informed about local wildlife activity.</p>
             <div className="hero__actions">
