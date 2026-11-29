@@ -7,6 +7,7 @@
 
 import { SAMPLE_SIGHTINGS } from './sampleSightings.js';
 import { supabase, isLive } from './supabaseClient.js';
+import { notifyNewReport } from './notify.js';
 
 const MY_REPORTS_KEY = 'scs-my-reports';
 const CONFIRM_KEY = 'scs-confirmations';
@@ -166,6 +167,7 @@ export async function addSighting(report) {
       console.error(error);
       throw new Error('Your report could not be saved. Please check your connection and try again.');
     }
+    notifyNewReport({ ...report, photoUrl });
   }
 
   // Keep a copy in this browser so the reporter sees it while it's pending.
