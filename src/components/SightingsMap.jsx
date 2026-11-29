@@ -28,7 +28,7 @@ export function pinIcon(tone) {
 const HEAT_COLOR = { sighting: '#c07a45', pet: '#6d4a8c', bold: '#7a2e22', sick: '#8a8f86', fwc: '#2f6690' };
 
 // Which report types the map legend lists. Add 'pet', 'bold' or 'sick' to show them again.
-const LEGEND_TONES = ['sighting'];
+const LEGEND_TONES = ['sighting', 'pet'];
 
 function LegendPin({ tone }) {
   return (
