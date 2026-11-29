@@ -235,7 +235,7 @@ export default function ReportPage() {
 
         <fieldset className="fieldset">
           <legend>2. When?</legend>
-          <div className="row">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <label className="field">
               Date
               <input className="input" type="date" value={date} onChange={(e) => setWhen((w) => ({ ...w, date: e.target.value }))} required />
@@ -323,7 +323,7 @@ export default function ReportPage() {
           {saving ? 'Saving…' : 'Submit sighting'}
         </button>
         <p className="form-note">
-          Exact spots are rounded to about a block on the public map. Aggressive coyote? Call FWC at 888-404-3922.
+          Exact spots are rounded to about a block on the public map.
         </p>
       </form>
     </div>
