@@ -1,7 +1,7 @@
 import { MapContainer, TileLayer, Marker, Popup, CircleMarker } from 'react-leaflet';
 import { Link } from 'react-router-dom';
 import L from 'leaflet';
-import { getType, LEGEND } from '../data/reportTypes.js';
+import { getType, LEGEND, reportLabel } from '../data/reportTypes.js';
 import { publicLocation } from '../data/sightingsService.js';
 import { coyoteCount, timeAgo } from '../utils/format.js';
 import { formatFwcDate } from '../data/fwcService.js';
@@ -95,7 +95,7 @@ export default function SightingsMap({ sightings, fwcReports = [], view = 'pins'
                       {timeAgo(s.seenAt)} · {coyoteCount(s.count)}
                     </span>
                     <br />
-                    <span className={`badge badge--${type.tone}`}>{s.status === 'pending' ? 'Pending review' : type.short}</span>
+                    <span className={`badge badge--${type.tone}`}>{s.status === 'pending' ? 'Pending review' : reportLabel(s)}</span>
                   </span>
                 </Link>
               </Popup>

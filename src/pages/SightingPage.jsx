@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { MapContainer, TileLayer, Circle } from 'react-leaflet';
-import { getType } from '../data/reportTypes.js';
+import { getType, reportLabel } from '../data/reportTypes.js';
 import { confirmSighting, getSighting, getSightings, milesBetween, publicLocation } from '../data/sightingsService.js';
 import { coyoteCount, formatDateTime } from '../utils/format.js';
 import { ArrowLeft, ImageIcon, Share } from '../components/Icons.jsx';
@@ -96,7 +96,7 @@ export default function SightingPage() {
 
         <header>
           <div className="detail__badges">
-            <span className={`badge badge--${type.tone}`}>{type.short}</span>
+            <span className={`badge badge--${type.tone}`}>{reportLabel(sighting)}</span>
             <span className="badge badge--neutral">{coyoteCount(sighting.count)}</span>
             {pending && <span className="badge badge--neutral">Pending review</span>}
           </div>
@@ -138,7 +138,7 @@ export default function SightingPage() {
                 return (
                   <Link key={n.id} to={`/sighting/${n.id}`}>
                     <span>{formatDateTime(n.seenAt)}</span>
-                    <span className={`badge badge--${t.tone}`}>{t.short}</span>
+                    <span className={`badge badge--${t.tone}`}>{reportLabel(n)}</span>
                   </Link>
                 );
               })}

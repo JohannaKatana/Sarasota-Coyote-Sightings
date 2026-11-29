@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, isLive } from '../data/supabaseClient.js';
 import { adminDelete, adminListReports, adminSetStatus } from '../data/sightingsService.js';
-import { getType } from '../data/reportTypes.js';
+import { getType, reportLabel } from '../data/reportTypes.js';
 import { coyoteCount, formatDateTime, timeAgo } from '../utils/format.js';
 
 const TABS = [
@@ -74,7 +74,7 @@ function ReportCard({ s, tab, onChange }) {
       )}
       <div className="admin-card__body">
         <div className="detail__badges" style={{ marginBottom: 0 }}>
-          <span className={`badge badge--${type.tone}`}>{type.short}</span>
+          <span className={`badge badge--${type.tone}`}>{reportLabel(s)}</span>
           <span className="badge badge--neutral">{coyoteCount(s.count)}</span>
         </div>
         <h2 style={{ fontSize: 22 }}>{s.neighborhood || 'No neighborhood given'}</h2>

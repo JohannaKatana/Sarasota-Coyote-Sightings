@@ -44,6 +44,7 @@ export function fromRow(r) {
     photo: r.photo_url ?? null,
     anonymous: r.anonymous,
     reporterName: r.reporter_name ?? '',
+    behavior: r.behavior ?? null,
     email: r.email ?? '',
     status: r.status ?? 'approved',
     confirmations: r.confirmations ?? 0,
@@ -113,7 +114,7 @@ export async function addSighting(report) {
   }
 
   if (isLive) {
-    const { error } = await supabase.from('sightings').insert({
+    const row = {
       id,
       seen_at: report.seenAt,
       lat: report.lat,
@@ -126,7 +127,15 @@ export async function addSighting(report) {
       anonymous: report.anonymous,
       reporter_name: report.anonymous ? null : report.reporterName || null,
       email: report.email || null,
-    });
+      behavior: report.behavior || null,
+    };
+    let { error } = await supabase.from('sightings').insert(row);
+    // Before supabase/migration-002-behavior.sql is run, the database has no
+    // "behavior" column; save the report without it rather than failing.
+    if (error && /behavior/i.test(`${error.message} ${error.details ?? ''}`)) {
+      const { behavior, ...rest } = row;
+      ({ error } = await supabase.from('sightings').insert(rest));
+    }
     if (error) {
       console.error(error);
       throw new Error('Your report could not be saved. Please check your connection and try again.');

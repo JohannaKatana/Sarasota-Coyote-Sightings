@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
-import { REPORT_TYPES, COUNT_OPTIONS } from '../data/reportTypes.js';
+import { BEHAVIORS, COUNT_OPTIONS, getBehavior } from '../data/reportTypes.js';
 import { addSighting, resizePhoto } from '../data/sightingsService.js';
 import { geocodeAddress } from '../data/geocode.js';
 import { pinIcon, SARASOTA_CENTER } from '../components/SightingsMap.jsx';
@@ -36,7 +36,7 @@ export default function ReportPage() {
   const [flyTarget, setFlyTarget] = useState(null);
   const [locating, setLocating] = useState(false);
   const [{ date, time }, setWhen] = useState(nowParts);
-  const [type, setType] = useState('sighting');
+  const [behavior, setBehavior] = useState('walking');
   const [count, setCount] = useState('1');
   const [neighborhood, setNeighborhood] = useState('');
   const [address, setAddress] = useState('');
@@ -132,7 +132,8 @@ export default function ReportPage() {
       lng: position.lng,
       neighborhood: neighborhood.trim(),
       seenAt,
-      type,
+      type: getBehavior(behavior).type,
+      behavior,
       count,
       notes: notes.trim(),
       photo,
@@ -157,7 +158,15 @@ export default function ReportPage() {
         <fieldset className="fieldset">
           <legend>1. Where did you see it?</legend>
           <p className="picker-hint picker-hint--top">
-            {position ? 'Pin placed. Drag it or tap again to adjust.' : 'Tap the map where you saw the coyote.'}
+            {position ? (
+              'Pin placed. Drag it or tap again to adjust.'
+            ) : (
+              <>
+                Tap the map where you saw the coyote.
+                <br />
+                Pinch the map, or use the + and - buttons to zoom in and out.
+              </>
+            )}
           </p>
           <div className="picker-map">
             <MapContainer center={SARASOTA_CENTER} zoom={12} style={{ height: '100%' }}>
@@ -231,18 +240,15 @@ export default function ReportPage() {
 
         <div className="fieldset">
           <label className="field-title" htmlFor="type-select" style={{ display: 'block' }}>
-            3. What happened?
+            3. The coyote I saw was:
           </label>
-          <select id="type-select" className="input" value={type} onChange={(e) => setType(e.target.value)}>
-            {REPORT_TYPES.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
+          <select id="type-select" className="input" value={behavior} onChange={(e) => setBehavior(e.target.value)}>
+            {BEHAVIORS.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.label}
               </option>
             ))}
           </select>
-          <p className="picker-hint" style={{ margin: '8px 0 0' }}>
-            {REPORT_TYPES.find((t) => t.id === type)?.description}
-          </p>
         </div>
 
         <div className="fieldset">
