@@ -11,7 +11,6 @@ import { timeAgo } from '../utils/format.js';
 const SHOW_STATS = false;
 
 const RANGES = [
-  { label: '7 days', days: 7 },
   { label: '30 days', days: 30 },
   { label: 'All time', days: 0 },
 ];
