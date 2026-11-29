@@ -26,12 +26,24 @@ export function pinIcon(tone) {
 
 const HEAT_COLOR = { sighting: '#c07a45', pet: '#2f6690', bold: '#7a2e22', sick: '#8a8f86' };
 
+// Which report types the map legend lists. Add 'pet', 'bold' or 'sick' to show them again.
+const LEGEND_TONES = ['sighting'];
+
+function LegendPin({ tone }) {
+  return (
+    <svg className={`legend__pin pin--${tone}`} width="16" height="21" viewBox="0 0 24 32" aria-hidden="true">
+      <path d="M12 31s10-11 10-19A10 10 0 0 0 2 12c0 8 10 19 10 19z" fill="currentColor" stroke="#fff" strokeWidth="2" />
+      <circle cx="12" cy="12" r="3.8" fill="#fff" />
+    </svg>
+  );
+}
+
 export function Legend() {
   return (
     <div className="legend" aria-label="Map legend">
-      {LEGEND.map((l) => (
+      {LEGEND.filter((l) => LEGEND_TONES.includes(l.tone)).map((l) => (
         <div className="legend__item" key={l.tone}>
-          <span className={`legend__dot dot--${l.tone}`} />
+          <LegendPin tone={l.tone} />
           {l.label}
         </div>
       ))}
