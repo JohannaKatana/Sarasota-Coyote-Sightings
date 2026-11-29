@@ -1288,3 +1288,27 @@ select.input {
   margin: 0 0 12px;
   padding-left: 22px;
 }
+
+/* Quick Safety Tips box: title above a row of four tips */
+.safety {
+  flex-direction: column;
+  gap: 18px;
+}
+.safety__title {
+  font-size: 27px;
+  font-weight: 600;
+}
+.safety .tips {
+  flex: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+  .safety .tips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .safety .tips {
+    grid-template-columns: 1fr;
+  }
+}
