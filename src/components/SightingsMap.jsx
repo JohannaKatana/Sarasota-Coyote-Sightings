@@ -1,7 +1,7 @@
 import { MapContainer, TileLayer, Marker, Popup, CircleMarker } from 'react-leaflet';
 import { Link } from 'react-router-dom';
 import L from 'leaflet';
-import { getType, LEGEND, reportLabel } from '../data/reportTypes.js';
+import { getType, LEGEND, reportLabel, DEFAULT_PHOTO } from '../data/reportTypes.js';
 import { publicLocation } from '../data/sightingsService.js';
 import { coyoteCount, timeAgo } from '../utils/format.js';
 import { formatFwcDate } from '../data/fwcService.js';
@@ -87,7 +87,7 @@ export default function SightingsMap({ sightings, fwcReports = [], view = 'pins'
             <Marker key={s.id} position={[pos.lat, pos.lng]} icon={pinIcon(s.status === 'pending' ? 'new' : type.tone)}>
               <Popup>
                 <Link to={`/sighting/${s.id}`} className="popup">
-                  {s.photo && <img src={s.photo} alt="" />}
+                  <img src={s.photo || DEFAULT_PHOTO} alt="" />
                   <span>
                     <span className="popup__place">{s.neighborhood || 'Unnamed spot'}</span>
                     <br />

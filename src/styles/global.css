@@ -1360,3 +1360,14 @@ select.input {
 .pin--fwc { color: var(--color-fwc); }
 .dot--fwc { background: var(--color-fwc); }
 .badge--fwc { background: var(--color-fwc-bg); color: var(--color-fwc-text); }
+
+.detail-hero__label {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: rgba(35, 42, 34, 0.75);
+  color: #fff;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}

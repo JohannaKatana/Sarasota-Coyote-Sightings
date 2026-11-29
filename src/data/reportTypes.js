@@ -74,3 +74,6 @@ export function getBehavior(id) {
 export function reportLabel(s) {
   return getBehavior(s.behavior)?.label ?? getType(s.type).short;
 }
+
+// Shown for reports that came in without a photo (public/images/default-sighting.jpg).
+export const DEFAULT_PHOTO = '/images/default-sighting.jpg';

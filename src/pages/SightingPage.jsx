@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { MapContainer, TileLayer, Circle } from 'react-leaflet';
-import { getType, reportLabel } from '../data/reportTypes.js';
+import { getType, reportLabel, DEFAULT_PHOTO } from '../data/reportTypes.js';
 import { confirmSighting, getSighting, getSightings, milesBetween, publicLocation } from '../data/sightingsService.js';
 import { coyoteCount, formatDateTime } from '../utils/format.js';
-import { ArrowLeft, ImageIcon, Share } from '../components/Icons.jsx';
+import { ArrowLeft, Share } from '../components/Icons.jsx';
 import { DAY } from '../hooks/useSightings.js';
 
 export default function SightingPage() {
@@ -76,10 +76,10 @@ export default function SightingPage() {
         {sighting.photo ? (
           <img src={sighting.photo} alt={`Photo of the coyote reported near ${sighting.neighborhood || 'this spot'}`} />
         ) : (
-          <div className="detail-hero__empty">
-            <ImageIcon />
-            No photo with this report
-          </div>
+          <>
+            <img src={DEFAULT_PHOTO} alt="A coyote (stock photo)" />
+            <span className="detail-hero__label">Stock photo · no photo was submitted with this report</span>
+          </>
         )}
       </div>
 
