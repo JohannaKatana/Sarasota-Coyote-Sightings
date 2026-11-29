@@ -155,7 +155,7 @@ export default function SightingPage() {
 
         <div className="detail__footer">
           <span>{sighting.anonymous || !sighting.reporterName ? 'Posted anonymously' : `Posted by ${sighting.reporterName}`}</span>
-          <Link to="/about#contact">Flag this report</Link>
+          <Link to={`/contact?report=${sighting.id}`}>Flag this report</Link>
         </div>
       </article>
     </>

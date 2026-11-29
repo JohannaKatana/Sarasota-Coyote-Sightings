@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export default function AboutPage() {
   return (
     <div className="prose">
@@ -34,7 +36,7 @@ export default function AboutPage() {
 
       <h2 id="contact">Contact</h2>
       <p>
-        To flag a report, suggest an improvement or get in touch: contact email coming soon.
+        To flag a report, suggest an improvement or get in touch, use our <Link to="/contact">contact form</Link>.
       </p>
     </div>
   );

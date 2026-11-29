@@ -30,6 +30,10 @@ export const PAGES = {
     description:
       'Are coyotes dangerous? How do I protect my dog or cat? What to do if a coyote approaches. Answers for Sarasota residents, based on FWC guidance.',
   },
+  '/contact': {
+    title: 'Contact | Sarasota Coyote Sightings',
+    description: 'Questions, suggestions or a report to flag? Contact the Sarasota Coyote Sightings team.',
+  },
   '/about': {
     title: 'About | Sarasota Coyote Sightings',
     description: 'A community project mapping coyote sightings in Sarasota County, Florida. How reports, privacy and data work.',

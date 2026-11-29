@@ -10,6 +10,7 @@ import RecentPage from './pages/RecentPage.jsx';
 import LivingPage from './pages/LivingPage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
+import ContactPage from './pages/ContactPage.jsx';
 import { isLive } from './data/supabaseClient.js';
 import usePageMeta from './hooks/usePageMeta.js';
 
@@ -52,6 +53,7 @@ export default function App() {
         <Route path="/living-with-coyotes" element={<LivingPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/admin" element={<AdminPage />} />
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />

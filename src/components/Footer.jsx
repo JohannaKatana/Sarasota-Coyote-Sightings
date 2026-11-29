@@ -8,7 +8,7 @@ export default function Footer() {
         <div className="site-footer__links">
           <Link to="/about#privacy">Privacy</Link>
           <Link to="/about#data">Data</Link>
-          <Link to="/about#contact">Contact</Link>
+          <Link to="/contact">Contact</Link>
         </div>
       </div>
     </footer>
