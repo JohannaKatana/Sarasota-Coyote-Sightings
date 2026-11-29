@@ -1,4 +1,6 @@
-import { MapContainer, TileLayer, Marker, Popup, CircleMarker } from 'react-leaflet';
+import { useEffect, useState } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, CircleMarker, GeoJSON } from 'react-leaflet';
+import { loadCounties } from '../data/areas.js';
 import { Link } from 'react-router-dom';
 import L from 'leaflet';
 import { getType, LEGEND, reportLabel, DEFAULT_PHOTO } from '../data/reportTypes.js';
@@ -39,6 +41,22 @@ function LegendPin({ tone }) {
   );
 }
 
+// Dashed outline of Sarasota County (US Census boundary). Display only.
+function CountyOutline() {
+  const [county, setCounty] = useState(null);
+  useEffect(() => {
+    loadCounties().then((list) => setCounty(list.find((c) => c.name === 'Sarasota County') ?? null));
+  }, []);
+  if (!county) return null;
+  return (
+    <GeoJSON
+      data={{ type: 'Feature', geometry: county.geometry, properties: {} }}
+      interactive={false}
+      style={{ color: '#384437', weight: 2.5, opacity: 0.85, dashArray: '8 6', fill: false }}
+    />
+  );
+}
+
 export function Legend({ showFwc = false }) {
   return (
     <div className="legend" aria-label="Map legend">
@@ -48,6 +66,12 @@ export function Legend({ showFwc = false }) {
           {l.label}
         </div>
       ))}
+      <div className="legend__item">
+        <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true">
+          <line x1="0" y1="5" x2="16" y2="5" stroke="#384437" strokeWidth="2.5" strokeDasharray="4 3" />
+        </svg>
+        Sarasota County line
+      </div>
       {showFwc && (
         <div className="legend__item">
           <LegendPin tone="fwc" />
@@ -70,6 +94,7 @@ export default function SightingsMap({ sightings, fwcReports = [], view = 'pins'
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+        <CountyOutline />
         {sightings.map((s) => {
           const pos = publicLocation(s);
           const type = getType(s.type);
