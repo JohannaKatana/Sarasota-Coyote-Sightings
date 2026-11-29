@@ -114,7 +114,7 @@ export default function HomePage() {
           <h2 className="section__title" id="how-title">
             How reporting works
           </h2>
-          <p className="section__subtitle">Neighbors helping neighbors coexist with wildlife.</p>
+          <p className="section__subtitle">Local Sightings. Shared Awareness.</p>
           <div className="steps">
             {STEPS.map(([title, text], i) => (
               <div className="card step" key={title}>
