@@ -24,7 +24,7 @@ const STEPS = [
 
 export default function HomePage() {
   const { sightings } = useSightings();
-  const [range, setRange] = useState(7);
+  const [range, setRange] = useState(0);
 
   const recent30 = withinDays(sightings, 30);
   const neighborhoods = new Set(sightings.map((s) => s.neighborhood).filter(Boolean));

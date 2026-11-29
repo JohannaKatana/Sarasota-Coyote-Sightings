@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import { REPORT_TYPES, COUNT_OPTIONS } from '../data/reportTypes.js';
 import { addSighting, resizePhoto } from '../data/sightingsService.js';
+import { geocodeAddress } from '../data/geocode.js';
 import { pinIcon, SARASOTA_CENTER } from '../components/SightingsMap.jsx';
 import { Camera, Crosshair } from '../components/Icons.jsx';
 
@@ -40,6 +41,9 @@ export default function ReportPage() {
   const [type, setType] = useState('sighting');
   const [count, setCount] = useState('1');
   const [neighborhood, setNeighborhood] = useState('');
+  const [address, setAddress] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [addressMsg, setAddressMsg] = useState('');
   const [notes, setNotes] = useState('');
   const [photo, setPhoto] = useState(null);
   const [anonymous, setAnonymous] = useState(true);
@@ -68,6 +72,33 @@ export default function ReportPage() {
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
+  }
+
+  async function findAddress() {
+    const q = address.trim();
+    if (!q) {
+      setAddressMsg('Type an address first.');
+      return;
+    }
+    setSearching(true);
+    setAddressMsg('');
+    try {
+      const hit = await geocodeAddress(q);
+      if (!hit) {
+        setAddressMsg('We couldn’t find that address. Try adding the city (e.g. “Sarasota”), or tap the map instead.');
+      } else {
+        const p = { lat: hit.lat, lng: hit.lng };
+        setPosition(p);
+        setFlyTarget(p);
+        if (!neighborhood.trim() && hit.neighborhood) setNeighborhood(hit.neighborhood);
+        setError('');
+        setAddressMsg('Pin dropped at that address. Drag it if you need to adjust.');
+      }
+    } catch (err) {
+      setAddressMsg(err.message);
+    } finally {
+      setSearching(false);
+    }
   }
 
   async function onPhoto(e) {
@@ -150,6 +181,33 @@ export default function ReportPage() {
               )}
             </MapContainer>
           </div>
+          <label className="field" style={{ marginTop: 14 }} htmlFor="address-input">
+            Or enter an address:
+          </label>
+          <div className="address-row">
+            <input
+              id="address-input"
+              className="input"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  findAddress();
+                }
+              }}
+              placeholder="e.g. 1500 S Orange Ave, Sarasota"
+              autoComplete="street-address"
+            />
+            <button type="button" className="btn btn--primary" onClick={findAddress} disabled={searching}>
+              {searching ? 'Finding…' : 'Find'}
+            </button>
+          </div>
+          {addressMsg && (
+            <p className="picker-hint" role="status" style={{ margin: '8px 0 0' }}>
+              {addressMsg}
+            </p>
+          )}
           <button type="button" className="btn btn--outline btn--block" style={{ marginTop: 12 }} onClick={useMyLocation} disabled={locating}>
             <Crosshair /> {locating ? 'Finding you…' : 'Use my current location'}
           </button>

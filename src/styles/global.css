@@ -1212,3 +1212,17 @@ textarea.input {
   flex: none;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
 }
+
+.address-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.address-row .input {
+  flex: 1;
+  min-width: 0;
+}
+.address-row .btn {
+  flex: none;
+  border-radius: var(--radius-sm);
+}

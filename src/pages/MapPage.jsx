@@ -16,7 +16,7 @@ const HOURS = ['12a', '2', '4', '6a', '8', '10', '12p', '2', '4', '6p', '8', '10
 export default function MapPage() {
   const { sightings } = useSightings();
   const [view, setView] = useState('pins');
-  const [range, setRange] = useState(30);
+  const [range, setRange] = useState(0);
   const [tones, setTones] = useState(() => new Set(LEGEND.map((l) => l.tone)));
   const [area, setArea] = useState('');
   const [photosOnly, setPhotosOnly] = useState(false);
