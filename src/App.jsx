@@ -11,8 +11,10 @@ import LivingPage from './pages/LivingPage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import { isLive } from './data/supabaseClient.js';
+import usePageMeta from './hooks/usePageMeta.js';
 
 function ScrollToTop() {
+  usePageMeta();
   const { pathname, hash } = useLocation();
   useEffect(() => {
     if (hash) {
