@@ -1236,3 +1236,55 @@ select.input {
   background-position: right 14px center;
   cursor: pointer;
 }
+
+/* ---------- FAQ ---------- */
+.faq {
+  border-top: 1px solid var(--color-border);
+}
+.faq__item {
+  border-bottom: 1px solid var(--color-border);
+}
+.faq__item summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 4px;
+  min-height: 48px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 19px;
+  color: var(--color-text);
+}
+.faq__item summary::-webkit-details-marker {
+  display: none;
+}
+.faq__item summary::after {
+  content: '+';
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-linen);
+  border: 1px solid var(--color-sand);
+  color: var(--color-olive);
+  font-family: var(--font-body);
+  font-size: 22px;
+  line-height: 29px;
+  text-align: center;
+}
+.faq__item[open] summary::after {
+  content: '–';
+}
+.faq__answer {
+  padding: 0 4px 18px;
+}
+.faq__answer p {
+  margin: 0 0 12px;
+}
+.faq__answer ul {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
