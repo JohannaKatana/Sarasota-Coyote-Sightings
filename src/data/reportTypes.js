@@ -39,7 +39,7 @@ export const REPORT_TYPES = [
 ];
 
 export const LEGEND = [
-  { tone: 'sighting', label: 'Local Sighting' },
+  { tone: 'sighting', label: 'Recent Sighting' },
   { tone: 'pet', label: 'Pet encounter' },
   { tone: 'bold', label: 'Bold / aggressive' },
   { tone: 'sick', label: 'Sick / dead' },
