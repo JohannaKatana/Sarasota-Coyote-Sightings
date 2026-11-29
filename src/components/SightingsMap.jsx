@@ -89,7 +89,7 @@ export default function SightingsMap({ sightings, fwcReports = [], view = 'pins'
                 <Link to={`/sighting/${s.id}`} className="popup">
                   <img src={s.photo || DEFAULT_PHOTO} alt="" />
                   <span>
-                    <span className="popup__place">{s.neighborhood || 'Unnamed spot'}</span>
+                    <span className="popup__place">{s.place || s.neighborhood || 'Sarasota County'}</span>
                     <br />
                     <span className="popup__meta">
                       {timeAgo(s.seenAt)} · {coyoteCount(s.count)}

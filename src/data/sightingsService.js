@@ -8,6 +8,7 @@
 import { SAMPLE_SIGHTINGS } from './sampleSightings.js';
 import { supabase, isLive } from './supabaseClient.js';
 import { notifyNewReport } from './notify.js';
+import { loadAreas, loadCounties, placeFor } from './areas.js';
 
 const MY_REPORTS_KEY = 'scs-my-reports';
 const CONFIRM_KEY = 'scs-confirmations';
@@ -108,7 +109,8 @@ export function publicLocation(s) {
 }
 
 export async function getSightings() {
-  return withMine(await fetchPublished());
+  const [list, areas, counties] = await Promise.all([fetchPublished().then(withMine), loadAreas(), loadCounties()]);
+  return list.map((s) => ({ ...s, place: placeFor(s, areas, counties) }));
 }
 
 export async function getSighting(id) {

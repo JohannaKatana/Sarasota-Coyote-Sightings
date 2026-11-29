@@ -6,6 +6,7 @@ import { confirmSighting, getSighting, getSightings, milesBetween, publicLocatio
 import { coyoteCount, formatDateTime } from '../utils/format.js';
 import { ArrowLeft, Share } from '../components/Icons.jsx';
 import { DAY } from '../hooks/useSightings.js';
+import { headlineFor } from '../data/areas.js';
 
 export default function SightingPage() {
   const { id } = useParams();
@@ -74,7 +75,7 @@ export default function SightingPage() {
     <>
       <div className="detail-hero">
         {sighting.photo ? (
-          <img src={sighting.photo} alt={`Photo of the coyote reported near ${sighting.neighborhood || 'this spot'}`} />
+          <img src={sighting.photo} alt={`Photo of the coyote reported ${headlineFor(sighting.place || 'Sarasota County').toLowerCase()}`} />
         ) : (
           <>
             <img src={DEFAULT_PHOTO} alt="A coyote (stock photo)" />
@@ -100,7 +101,7 @@ export default function SightingPage() {
             <span className="badge badge--neutral">{coyoteCount(sighting.count)}</span>
             {pending && <span className="badge badge--neutral">Pending review</span>}
           </div>
-          <h1>Near {sighting.neighborhood || 'this spot'}</h1>
+          <h1>{headlineFor(sighting.place || sighting.neighborhood || 'Sarasota County')}</h1>
           <div className="detail__when">{formatDateTime(sighting.seenAt)}</div>
         </header>
 

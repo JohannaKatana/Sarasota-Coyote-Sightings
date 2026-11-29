@@ -8,7 +8,7 @@ export default function ReportRow({ sighting: s }) {
     <Link to={`/sighting/${s.id}`} className="report-row">
       <img className="report-row__thumb" src={s.photo || DEFAULT_PHOTO} alt="" />
       <div className="report-row__body">
-        <span className="report-row__place">{s.neighborhood || 'Unnamed spot'}</span>
+        <span className="report-row__place">{s.place || s.neighborhood || 'Sarasota County'}</span>
         <span className="report-row__meta">
           {timeAgo(s.seenAt)} · {coyoteCount(s.count)}
         </span>
