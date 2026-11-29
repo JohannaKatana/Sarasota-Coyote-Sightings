@@ -4,7 +4,7 @@ import SightingsMap from '../components/SightingsMap.jsx';
 import ReportRow from '../components/ReportRow.jsx';
 import SafetyBox from '../components/SafetyBox.jsx';
 import { ArrowRight, MapPin, Calendar, Home, Clock } from '../components/Icons.jsx';
-import useSightings, { withinDays } from '../hooks/useSightings.js';
+import useSightings, { withinDays, byReported } from '../hooks/useSightings.js';
 import useFwcReports from '../hooks/useFwcReports.js';
 import { withinDaysFwc } from '../data/fwcService.js';
 import { timeAgo } from '../utils/format.js';
@@ -107,7 +107,7 @@ export default function HomePage() {
               <h2 id="recent-title">Recent Reports</h2>
               <Link to="/recent">View All →</Link>
             </div>
-            {sightings.slice(0, 4).map((s) => (
+            {byReported(sightings).slice(0, 4).map((s) => (
               <ReportRow key={s.id} sighting={s} />
             ))}
           </section>
