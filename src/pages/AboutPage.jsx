@@ -34,7 +34,7 @@ export default function AboutPage() {
 
       <h2 id="contact">Contact</h2>
       <p>
-        To flag a report, suggest an improvement or get in touch, email <a href="mailto:hello@sarasotacoyotesightings.com">hello@sarasotacoyotesightings.com</a>.
+        To flag a report, suggest an improvement or get in touch: contact email coming soon.
       </p>
     </div>
   );
