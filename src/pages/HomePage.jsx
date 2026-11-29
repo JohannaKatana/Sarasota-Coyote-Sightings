@@ -43,7 +43,7 @@ export default function HomePage() {
         <div className="container hero__content">
           <div className="hero__text">
             <h1>Have you seen a coyote?</h1>
-            <p className="hero__tagline">Share. Learn. Coexist.</p>
+            <p className="hero__tagline">Local Sightings. Shared Awareness.</p>
             <p className="hero__lead">Help your neighbors stay informed about local wildlife activity.</p>
             <div className="hero__actions">
               <Link to="/report" className="btn btn--primary">
@@ -111,10 +111,9 @@ export default function HomePage() {
         </div>
 
         <section className="section" aria-labelledby="how-title">
-          <h2 className="section__title" id="how-title">
+          <h2 className="section__title" id="how-title" style={{ marginBottom: 20 }}>
             How reporting works
           </h2>
-          <p className="section__subtitle">Local Sightings. Shared Awareness.</p>
           <div className="steps">
             {STEPS.map(([title, text], i) => (
               <div className="card step" key={title}>
