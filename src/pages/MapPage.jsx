@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SightingsMap from '../components/SightingsMap.jsx';
 import useSightings, { withinDays } from '../hooks/useSightings.js';
 import { LEGEND, getType } from '../data/reportTypes.js';
+import { loadAreas, areaForPoint, OTHER_AREA } from '../data/areas.js';
 
 const RANGES = [
   { label: '7 days', days: 7 },
@@ -21,13 +22,20 @@ export default function MapPage() {
   const [area, setArea] = useState('');
   const [photosOnly, setPhotosOnly] = useState(false);
 
-  const neighborhoods = useMemo(
-    () => [...new Set(sightings.map((s) => s.neighborhood).filter(Boolean))].sort(),
-    [sightings]
-  );
+  const [areas, setAreas] = useState([]);
+  useEffect(() => {
+    loadAreas().then(setAreas);
+  }, []);
+
+  // Which area each report's pin falls inside
+  const areaOf = useMemo(() => {
+    const map = new Map();
+    if (areas.length) sightings.forEach((s) => map.set(s.id, areaForPoint(areas, s.lat, s.lng)));
+    return map;
+  }, [areas, sightings]);
 
   const filtered = withinDays(sightings, range).filter(
-    (s) => tones.has(getType(s.type).tone) && (!area || s.neighborhood === area) && (!photosOnly || s.photo)
+    (s) => tones.has(getType(s.type).tone) && (!area || areaOf.get(s.id) === area) && (!photosOnly || s.photo)
   );
 
   // Reports grouped into 2-hour blocks of the day
@@ -74,13 +82,14 @@ export default function MapPage() {
 
         <label className="field">
           <span className="filter-title" style={{ margin: 0 }}>
-            Neighborhood
+            Select areas
           </span>
           <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
             <option value="">All of Sarasota County</option>
-            {neighborhoods.map((n) => (
-              <option key={n}>{n}</option>
+            {areas.map((a) => (
+              <option key={a.name}>{a.name}</option>
             ))}
+            {areas.length > 0 && <option>{OTHER_AREA}</option>}
           </select>
         </label>
 

@@ -22,6 +22,10 @@ export default function AboutPage() {
         Reports are community observations, not official counts. Several people may report the same coyote, which is why
         each report has an “I saw it too” button instead of being counted again.
       </p>
+      <p>
+        Area boundaries on the map (cities, towns and communities such as Siesta Key or Osprey) come from the US Census
+        Bureau. Reports are grouped by where their pin falls, not by the neighborhood name someone typed.
+      </p>
 
       <h2 id="contact">Contact</h2>
       <p>
