@@ -32,16 +32,18 @@ export function notifyNewReport(report) {
     `Review it here: ${site}/admin`,
   ].filter((l) => l !== null);
 
-  fetch('https://api.web3forms.com/submit', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({
-      access_key: KEY,
-      subject: `New coyote report: ${what} – ${report.neighborhood || 'Sarasota County'}`,
-      from_name: 'Sarasota Coyote Sightings',
-      name: 'New report',
-      message: lines.join('\n'),
-    }),
-    keepalive: true,
-  }).catch(() => {});
+  // Sent as plain form data (not JSON): browsers treat this as a "simple"
+  // request, which privacy settings and phones block less often.
+  const form = new FormData();
+  form.append('access_key', KEY);
+  form.append('subject', `New coyote report: ${what} – ${report.neighborhood || 'Sarasota County'}`);
+  form.append('from_name', 'Sarasota Coyote Sightings');
+  form.append('name', 'New report');
+  form.append('message', lines.join('\n'));
+
+  const send = () => fetch('https://api.web3forms.com/submit', { method: 'POST', body: form });
+  // One retry after a few seconds if the first try fails (e.g. weak signal).
+  send()
+    .then((r) => (r.ok ? r : Promise.reject(r)))
+    .catch(() => setTimeout(() => send().catch(() => {}), 4000));
 }
