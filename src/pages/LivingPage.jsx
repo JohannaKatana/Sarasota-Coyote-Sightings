@@ -160,10 +160,10 @@ export default function LivingPage() {
   return (
     <>
       <div className="page-banner">
-        <img src="/images/hero-coyote.jpg" alt="A coyote standing in coastal Florida scrub at sunset" />
+        <img src="/images/coyote-banner.jpg" alt="A coyote trotting across a grassy yard at the edge of the woods" />
       </div>
       <div className="prose">
-        <h1>Living with coyotes</h1>
+        <h1>Living with Coyotes FAQ</h1>
         <p>
           Coyotes have spread into Florida on their own and now live in every county, including the barrier islands.
           They’re usually shy and most active around dawn and dusk. Here are answers to the questions neighbors ask most.
