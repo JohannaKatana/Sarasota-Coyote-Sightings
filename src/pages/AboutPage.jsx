@@ -10,7 +10,7 @@ export default function AboutPage() {
 
       <h2 id="privacy">Privacy</h2>
       <ul>
-        <li>Reports are anonymous by default. Your name only appears if you choose to show it.</li>
+        <li>All reports are anonymous. We never ask for or show your name.</li>
         <li>Your email is never shown publicly and is only used if we need to follow up.</li>
         <li>Locations are rounded to about a block on the public map so no one’s home is pinpointed.</li>
         <li>Location data (GPS) is removed from photos before they are saved.</li>

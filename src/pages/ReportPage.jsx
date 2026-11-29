@@ -44,8 +44,6 @@ export default function ReportPage() {
   const [addressMsg, setAddressMsg] = useState('');
   const [notes, setNotes] = useState('');
   const [photo, setPhoto] = useState(null);
-  const [anonymous, setAnonymous] = useState(true);
-  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -138,8 +136,8 @@ export default function ReportPage() {
       count,
       notes: notes.trim(),
       photo,
-      anonymous,
-      reporterName: anonymous ? '' : name.trim(),
+      anonymous: true, // every report is anonymous
+      reporterName: '',
       email: email.trim(),
       });
     } catch (err) {
@@ -289,25 +287,15 @@ export default function ReportPage() {
         </label>
 
         <div className="privacy-box">
-          <label className="switch-row">
-            <span>
-              <strong>Post anonymously</strong>
-              <small>Your name never appears on the map</small>
-            </span>
-            <input type="checkbox" className="switch" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
-          </label>
-          {!anonymous && (
-            <label className="field">
-              First name to show
-              <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
-            </label>
-          )}
           <label className="field">
             <span>
               Email <span className="optional">(required, never shown publicly)</span>
             </span>
             <input className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
           </label>
+          <small style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>
+            All reports are posted anonymously. Your email is only used if we need to follow up about your report.
+          </small>
         </div>
 
         {error && (
