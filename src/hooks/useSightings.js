@@ -28,8 +28,3 @@ export function withinDays(sightings, days) {
   const cutoff = Date.now() - days * DAY;
   return sightings.filter((s) => new Date(s.seenAt).getTime() >= cutoff);
 }
-
-/** Newest reports first, by when they were submitted (not when the coyote was seen). */
-export function byReported(sightings) {
-  return [...sightings].sort((a, b) => new Date(b.createdAt || b.seenAt) - new Date(a.createdAt || a.seenAt));
-}

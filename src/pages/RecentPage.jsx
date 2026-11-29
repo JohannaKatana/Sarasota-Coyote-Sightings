@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import ReportRow from '../components/ReportRow.jsx';
-import useSightings, { byReported } from '../hooks/useSightings.js';
+import useSightings from '../hooks/useSightings.js';
 
 const PAGE = 10;
 
@@ -16,7 +16,7 @@ export default function RecentPage() {
         <p>Loading…</p>
       ) : (
         <div className="card recent">
-          {byReported(sightings).slice(0, shown).map((s) => (
+          {sightings.slice(0, shown).map((s) => (
             <ReportRow key={s.id} sighting={s} />
           ))}
           {shown < sightings.length && (
