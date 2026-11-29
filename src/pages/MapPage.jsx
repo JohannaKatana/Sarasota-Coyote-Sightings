@@ -55,7 +55,7 @@ export default function MapPage() {
   return (
     <div className="explorer">
       <aside className="explorer__sidebar" aria-label="Map filters">
-        <h1 style={{ fontSize: 28 }}>Sightings map</h1>
+        <h1 style={{ fontSize: 28 }}>Sarasota Coyote Sightings Map</h1>
 
         <div>
           <p className="filter-title">Map view</p>
