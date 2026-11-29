@@ -4,6 +4,7 @@ import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-lea
 import { BEHAVIORS, COUNT_OPTIONS, getBehavior } from '../data/reportTypes.js';
 import { addSighting, resizePhoto } from '../data/sightingsService.js';
 import { geocodeAddress } from '../data/geocode.js';
+import { loadAreas, areaForPoint, OTHER_AREA } from '../data/areas.js';
 import { pinIcon, SARASOTA_CENTER } from '../components/SightingsMap.jsx';
 import { Camera, Crosshair } from '../components/Icons.jsx';
 
@@ -125,12 +126,19 @@ export default function ReportPage() {
     setSaving(true);
     setError('');
     const seenAt = new Date(`${date}T${time || '12:00'}`).toISOString();
+    // No neighborhood typed? Name it after the area the pin falls in.
+    let place = neighborhood.trim();
+    if (!place) {
+      const areas = await loadAreas();
+      const area = areas.length ? areaForPoint(areas, position.lat, position.lng) : OTHER_AREA;
+      place = area === OTHER_AREA ? 'Sarasota County' : area;
+    }
     let saved;
     try {
       saved = await addSighting({
       lat: position.lat,
       lng: position.lng,
-      neighborhood: neighborhood.trim(),
+      neighborhood: place,
       seenAt,
       type: getBehavior(behavior).type,
       behavior,

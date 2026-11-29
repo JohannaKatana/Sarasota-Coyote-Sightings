@@ -61,11 +61,37 @@ async function fetchPublished() {
   return data.map(fromRow);
 }
 
-function withMine(published) {
+const MY_REPORT_DAYS = 7; // how long a reporter sees their own pending report
+
+/**
+ * This browser's own pending reports. Drops ones that are now published,
+ * older than a week, or (when an admin is signed in) already rejected/deleted.
+ */
+async function myPendingReports(publishedIds) {
+  const cutoff = Date.now() - MY_REPORT_DAYS * 24 * 60 * 60 * 1000;
+  let mine = readLocal(MY_REPORTS_KEY, []).filter(
+    (s) => !publishedIds.has(s.id) && new Date(s.createdAt).getTime() >= cutoff
+  );
+  if (isLive && mine.length) {
+    const { data: session } = await supabase.auth.getSession();
+    if (session?.session) {
+      // Admins can read review status: keep only reports still waiting for review.
+      const { data, error } = await supabase.from('sightings').select('id,status').in('id', mine.map((s) => s.id));
+      if (!error && data) {
+        const stillPending = new Set(data.filter((r) => r.status === 'pending').map((r) => r.id));
+        mine = mine.filter((s) => stillPending.has(s.id));
+      }
+    }
+  }
+  writeLocal(MY_REPORTS_KEY, mine);
+  return mine;
+}
+
+async function withMine(published) {
   const confirms = readLocal(CONFIRM_KEY, {});
   const publishedIds = new Set(published.map((s) => s.id));
   // My reports that haven't been approved yet (approved ones already come from the database).
-  const myPending = readLocal(MY_REPORTS_KEY, []).filter((s) => !publishedIds.has(s.id));
+  const myPending = await myPendingReports(publishedIds);
   return [...myPending, ...published]
     .map((s) => ({
       ...s,
