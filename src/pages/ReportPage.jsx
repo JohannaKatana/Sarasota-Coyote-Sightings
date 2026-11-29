@@ -194,7 +194,7 @@ export default function ReportPage() {
                   findAddress();
                 }
               }}
-              placeholder="e.g. 1500 S Orange Ave, Sarasota"
+              placeholder="Street address and city, e.g. 1500 S Orange Ave, Sarasota"
               autoComplete="street-address"
             />
             <button type="button" className="btn btn--primary" onClick={findAddress} disabled={searching}>
