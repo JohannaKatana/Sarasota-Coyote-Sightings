@@ -10,6 +10,10 @@ const FAQ = [
     q: 'What does a coyote look like?',
     a: (
       <>
+        <figure className="faq__photo">
+          <img src="/images/coyote-portrait.jpg" alt="Close-up of a coyote showing its grizzled gray and tan coat, pointed ears and narrow snout" loading="lazy" />
+          <figcaption>Note the grizzled gray-and-tan coat, tall pointed ears and narrow snout.</figcaption>
+        </figure>
         <p>
           A coyote looks like a lean, medium-sized dog. Most in Florida are grizzled gray with tan or reddish-brown
           patches, with a narrow pointed snout, upright pointed ears and a bushy tail that usually hangs low. Adults here
@@ -155,6 +159,9 @@ const FAQ = [
 export default function LivingPage() {
   return (
     <>
+      <div className="page-banner">
+        <img src="/images/hero-coyote.jpg" alt="A coyote standing in coastal Florida scrub at sunset" />
+      </div>
       <div className="prose">
         <h1>Living with coyotes</h1>
         <p>
@@ -164,8 +171,8 @@ export default function LivingPage() {
 
         <h2>Frequently asked questions</h2>
         <div className="faq">
-          {FAQ.map(({ q, a }) => (
-            <details key={q} className="faq__item">
+          {FAQ.map(({ q, a }, i) => (
+            <details key={q} className="faq__item" open={i === 0}>
               <summary>{q}</summary>
               <div className="faq__answer">{a}</div>
             </details>
