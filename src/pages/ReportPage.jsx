@@ -29,8 +29,6 @@ function FlyTo({ position }) {
   return null;
 }
 
-const TONE_VAR = { sighting: '--color-sighting', pet: '--color-pet', bold: '--color-bold', sick: '--color-sick' };
-
 export default function ReportPage() {
   const navigate = useNavigate();
   const fileInput = useRef(null);
@@ -233,35 +231,38 @@ export default function ReportPage() {
           </div>
         </fieldset>
 
-        <fieldset className="fieldset">
-          <legend>3. What happened?</legend>
-          <div className="type-options">
+        <div className="fieldset">
+          <label className="field-title" htmlFor="type-select" style={{ display: 'block' }}>
+            3. What happened?
+          </label>
+          <select id="type-select" className="input" value={type} onChange={(e) => setType(e.target.value)}>
             {REPORT_TYPES.map((t) => (
-              <button type="button" key={t.id} className="type-option" aria-pressed={type === t.id} onClick={() => setType(t.id)}>
-                <span className="type-option__dot" style={{ background: `var(${TONE_VAR[t.tone]})` }} />
-                <span>
-                  <span className="type-option__label">{t.label}</span>
-                  <span className="type-option__sub">{t.description}</span>
-                </span>
-              </button>
+              <option key={t.id} value={t.id}>
+                {t.label}
+              </option>
             ))}
-          </div>
-        </fieldset>
+          </select>
+          <p className="picker-hint" style={{ margin: '8px 0 0' }}>
+            {REPORT_TYPES.find((t) => t.id === type)?.description}
+          </p>
+        </div>
 
-        <fieldset className="fieldset">
-          <legend>How many coyotes?</legend>
-          <div className="count-options">
+        <div className="fieldset">
+          <label className="field-title" htmlFor="count-select" style={{ display: 'block' }}>
+            4. How many coyotes?
+          </label>
+          <select id="count-select" className="input" value={count} onChange={(e) => setCount(e.target.value)}>
             {COUNT_OPTIONS.map((c) => (
-              <button type="button" key={c} className="chip" aria-pressed={count === c} onClick={() => setCount(c)}>
+              <option key={c} value={c}>
                 {c}
-              </button>
+              </option>
             ))}
-          </div>
-        </fieldset>
+          </select>
+        </div>
 
         <fieldset className="fieldset">
           <legend>
-            4. Photo <span className="optional">(optional)</span>
+            Add a photo <span className="optional">(optional)</span>
           </legend>
           <input ref={fileInput} type="file" accept="image/*" className="visually-hidden" onChange={onPhoto} id="photo-input" />
           {photo ? (
