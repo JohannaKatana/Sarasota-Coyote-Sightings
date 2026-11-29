@@ -5,6 +5,8 @@ import ReportRow from '../components/ReportRow.jsx';
 import SafetyBox from '../components/SafetyBox.jsx';
 import { ArrowRight, MapPin, Calendar, Home, Clock } from '../components/Icons.jsx';
 import useSightings, { withinDays } from '../hooks/useSightings.js';
+import useFwcReports from '../hooks/useFwcReports.js';
+import { withinDaysFwc } from '../data/fwcService.js';
 import { timeAgo } from '../utils/format.js';
 
 // Set to true to show the stat cards (total, recent, neighborhoods, last updated) again.
@@ -23,6 +25,7 @@ const STEPS = [
 
 export default function HomePage() {
   const { sightings } = useSightings();
+  const fwcReports = useFwcReports();
   const [range, setRange] = useState(0);
 
   const recent30 = withinDays(sightings, 30);
@@ -95,7 +98,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="map-card__map">
-              <SightingsMap sightings={withinDays(sightings, range)} zoom={11} />
+              <SightingsMap sightings={withinDays(sightings, range)} fwcReports={withinDaysFwc(fwcReports, range)} zoom={11} />
             </div>
           </section>
 

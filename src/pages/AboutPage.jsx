@@ -26,6 +26,11 @@ export default function AboutPage() {
         Area boundaries on the map (cities, towns and communities such as Siesta Key or Osprey) come from the US Census
         Bureau. Reports are grouped by where their pin falls, not by the neighborhood name someone typed.
       </p>
+      <p>
+        Blue “FWC report” pins show coyote incidents reported to the Florida Fish and Wildlife Conservation Commission in
+        Sarasota County over the past year. Data source: Florida Fish and Wildlife Conservation Commission (FWC), Fish and
+        Wildlife Research Institute. These are shown separately and are not counted as reports made on this site.
+      </p>
 
       <h2 id="contact">Contact</h2>
       <p>

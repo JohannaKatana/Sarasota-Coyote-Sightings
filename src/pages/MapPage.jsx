@@ -4,6 +4,8 @@ import SightingsMap from '../components/SightingsMap.jsx';
 import useSightings, { withinDays } from '../hooks/useSightings.js';
 import { LEGEND, getType } from '../data/reportTypes.js';
 import { loadAreas, areaForPoint, OTHER_AREA } from '../data/areas.js';
+import useFwcReports from '../hooks/useFwcReports.js';
+import { withinDaysFwc } from '../data/fwcService.js';
 
 const RANGES = [
   { label: '7 days', days: 7 },
@@ -21,6 +23,8 @@ export default function MapPage() {
   const [tones, setTones] = useState(() => new Set(LEGEND.map((l) => l.tone)));
   const [area, setArea] = useState('');
   const [photosOnly, setPhotosOnly] = useState(false);
+  const fwcReports = useFwcReports();
+  const [showFwc, setShowFwc] = useState(true);
 
   const [areas, setAreas] = useState([]);
   useEffect(() => {
@@ -30,15 +34,20 @@ export default function MapPage() {
   // Which area each report's pin falls inside
   const areaOf = useMemo(() => {
     const map = new Map();
-    if (areas.length) sightings.forEach((s) => map.set(s.id, areaForPoint(areas, s.lat, s.lng)));
+    if (areas.length) [...sightings, ...fwcReports].forEach((s) => map.set(s.id, areaForPoint(areas, s.lat, s.lng)));
     return map;
-  }, [areas, sightings]);
+  }, [areas, sightings, fwcReports]);
 
   const filtered = withinDays(sightings, range).filter(
     (s) => tones.has(getType(s.type).tone) && (!area || areaOf.get(s.id) === area) && (!photosOnly || s.photo)
   );
 
-  // Reports grouped into 2-hour blocks of the day
+  // FWC reports have no photos, so "Only reports with photos" hides them
+  const fwcFiltered =
+    showFwc && !photosOnly ? withinDaysFwc(fwcReports, range).filter((r) => !area || areaOf.get(r.id) === area) : [];
+  const total = filtered.length + fwcFiltered.length;
+
+  // Community reports grouped into 2-hour blocks of the day
   const buckets = Array(12).fill(0);
   filtered.forEach((s) => (buckets[Math.floor(new Date(s.seenAt).getHours() / 2)] += 1));
   const max = Math.max(1, ...buckets);
@@ -78,6 +87,11 @@ export default function MapPage() {
               {l.label}
             </label>
           ))}
+          <label className="checkbox">
+            <input type="checkbox" checked={showFwc} onChange={(e) => setShowFwc(e.target.checked)} />
+            <span className="legend__dot dot--fwc" />
+            FWC reports (past year)
+          </label>
         </fieldset>
 
         <label className="field">
@@ -118,15 +132,15 @@ export default function MapPage() {
 
       <main className="explorer__main">
         <div className="explorer__map">
-          <SightingsMap sightings={filtered} view={view} zoom={12} />
+          <SightingsMap sightings={filtered} fwcReports={fwcFiltered} view={view} zoom={12} />
           <div className="result-count" role="status">
-            <strong>{filtered.length}</strong> {filtered.length === 1 ? 'report matches' : 'reports match'} your filters
+            <strong>{total}</strong> {total === 1 ? 'report matches' : 'reports match'} your filters
           </div>
         </div>
         <div className="time-chart">
           <div>
             <div className="time-chart__title">When are they seen?</div>
-            <div className="time-chart__sub">Reports by time of day</div>
+            <div className="time-chart__sub">Community reports by time of day</div>
           </div>
           <div className="time-chart__bars" role="img" aria-label="Bar chart of reports by time of day">
             {buckets.map((n, i) => (
@@ -137,6 +151,12 @@ export default function MapPage() {
             ))}
           </div>
         </div>
+        {fwcReports.length > 0 && (
+          <p className="small-note" style={{ padding: '0 24px 16px', margin: 0 }}>
+            Blue pins: coyote incidents reported to the Florida Fish and Wildlife Conservation Commission (FWC) in Sarasota
+            County over the past year. Data source: FWC. Locations are rounded to about a block.
+          </p>
+        )}
       </main>
     </div>
   );

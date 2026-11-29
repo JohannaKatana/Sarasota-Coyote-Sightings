@@ -1355,3 +1355,8 @@ select.input {
     height: 220px;
   }
 }
+
+/* FWC reports layer */
+.pin--fwc { color: var(--color-fwc); }
+.dot--fwc { background: var(--color-fwc); }
+.badge--fwc { background: var(--color-fwc-bg); color: var(--color-fwc-text); }

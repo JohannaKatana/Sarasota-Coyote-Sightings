@@ -4,6 +4,7 @@ import L from 'leaflet';
 import { getType, LEGEND } from '../data/reportTypes.js';
 import { publicLocation } from '../data/sightingsService.js';
 import { coyoteCount, timeAgo } from '../utils/format.js';
+import { formatFwcDate } from '../data/fwcService.js';
 
 export const SARASOTA_CENTER = [27.315, -82.545];
 
@@ -24,7 +25,7 @@ export function pinIcon(tone) {
   return iconCache[tone];
 }
 
-const HEAT_COLOR = { sighting: '#c07a45', pet: '#2f6690', bold: '#7a2e22', sick: '#8a8f86' };
+const HEAT_COLOR = { sighting: '#c07a45', pet: '#6d4a8c', bold: '#7a2e22', sick: '#8a8f86', fwc: '#2f6690' };
 
 // Which report types the map legend lists. Add 'pet', 'bold' or 'sick' to show them again.
 const LEGEND_TONES = ['sighting'];
@@ -38,7 +39,7 @@ function LegendPin({ tone }) {
   );
 }
 
-export function Legend() {
+export function Legend({ showFwc = false }) {
   return (
     <div className="legend" aria-label="Map legend">
       {LEGEND.filter((l) => LEGEND_TONES.includes(l.tone)).map((l) => (
@@ -47,6 +48,12 @@ export function Legend() {
           {l.label}
         </div>
       ))}
+      {showFwc && (
+        <div className="legend__item">
+          <LegendPin tone="fwc" />
+          FWC report
+        </div>
+      )}
     </div>
   );
 }
@@ -55,7 +62,7 @@ export function Legend() {
  * Map of sightings. view = 'pins' (one marker each) or 'heat'
  * (soft overlapping circles that show where reports cluster).
  */
-export default function SightingsMap({ sightings, view = 'pins', zoom = 12, center = SARASOTA_CENTER, showLegend = true }) {
+export default function SightingsMap({ sightings, fwcReports = [], view = 'pins', zoom = 12, center = SARASOTA_CENTER, showLegend = true }) {
   return (
     <>
       <MapContainer center={center} zoom={zoom} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }}>
@@ -95,8 +102,32 @@ export default function SightingsMap({ sightings, view = 'pins', zoom = 12, cent
             </Marker>
           );
         })}
+        {fwcReports.map((r) =>
+          view === 'heat' ? (
+            <CircleMarker
+              key={r.id}
+              center={[r.lat, r.lng]}
+              radius={28}
+              pathOptions={{ stroke: false, fillColor: HEAT_COLOR.fwc, fillOpacity: 0.28 }}
+            />
+          ) : (
+            <Marker key={r.id} position={[r.lat, r.lng]} icon={pinIcon('fwc')}>
+              <Popup>
+                <span className="popup__place">{r.city || 'Sarasota County'}</span>
+                <br />
+                <span className="popup__meta">
+                  {formatFwcDate(r.reportDate)} · {r.nature}
+                </span>
+                <br />
+                <span className="badge badge--fwc">FWC report</span>
+                <br />
+                <span className="popup__meta">Source: Florida Fish and Wildlife Conservation Commission</span>
+              </Popup>
+            </Marker>
+          )
+        )}
       </MapContainer>
-      {showLegend && <Legend />}
+      {showLegend && <Legend showFwc={fwcReports.length > 0} />}
     </>
   );
 }

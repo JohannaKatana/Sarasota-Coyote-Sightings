@@ -31,9 +31,12 @@
   --color-sighting: #c07a45;
   --color-sighting-bg: #f6e6d6;
   --color-sighting-text: #7a4520;
-  --color-pet: #2f6690;
-  --color-pet-bg: #e2ecf4;
-  --color-pet-text: #24537a;
+  --color-pet: #6d4a8c;
+  --color-pet-bg: #efe8f5;
+  --color-pet-text: #5a3a75;
+  --color-fwc: #2f6690;          /* FWC reports layer (blue) */
+  --color-fwc-bg: #e2ecf4;
+  --color-fwc-text: #24537a;
   --color-bold: #7a2e22;
   --color-bold-bg: #f5e1dd;
   --color-bold-text: #7a2e22;
