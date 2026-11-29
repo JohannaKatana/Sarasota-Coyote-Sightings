@@ -294,7 +294,7 @@ export default function ReportPage() {
             <input className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
           </label>
           <small style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>
-            All reports are posted anonymously. Your email is only used if we need to follow up about your report.
+            All reports are posted anonymously.
           </small>
         </div>
 
