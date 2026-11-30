@@ -5,9 +5,10 @@ export default function AboutPage() {
     <div className="prose">
       <h1>About this project</h1>
       <p>
-        Sarasota Coyote Sightings is a community log where neighbors share where and when they see coyotes. Putting
-        reports on one map helps pet owners know what’s nearby and makes patterns visible over time. This is a volunteer
-        project. It is not affiliated with the Florida Fish and Wildlife Conservation Commission (FWC) or Sarasota County.
+        Sarasota Coyote Sightings is a volunteer-run, community-based project. Our goal is to visualize and document
+        coyote populations and patterns so people can make informed decisions. We don’t report sightings to animal
+        services or the FWC. This site is for information only, and we hope it helps our community coexist with
+        Sarasota’s wildlife.
       </p>
 
       <h2 id="privacy">Privacy</h2>

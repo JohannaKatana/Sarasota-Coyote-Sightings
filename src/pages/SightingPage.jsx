@@ -92,6 +92,10 @@ export default function SightingPage() {
         {state?.justSubmitted && (
           <div className="callout callout--pending" role="status">
             <strong>Thanks! Your sighting was submitted.</strong> It will appear on the public map after a quick review.
+            <br />
+            <span style={{ fontSize: 14 }}>
+              This site doesn’t notify any agency. If you’re concerned about an injured or unusually bold coyote, you may contact the FWC directly.
+            </span>
           </div>
         )}
 
