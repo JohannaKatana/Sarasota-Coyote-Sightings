@@ -1371,3 +1371,19 @@ select.input {
   padding: 4px 10px;
   border-radius: var(--radius-pill);
 }
+
+/* Phones: show the photo above the headline so the coyote's face is never covered */
+@media (max-width: 700px) {
+  .hero__img {
+    position: static;
+    height: 250px;
+    object-position: 74% 30%;
+  }
+  .hero__scrim {
+    display: none;
+  }
+  .hero__content {
+    padding-top: 28px;
+    padding-bottom: 40px;
+  }
+}
