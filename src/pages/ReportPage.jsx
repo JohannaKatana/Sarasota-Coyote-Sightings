@@ -4,7 +4,7 @@ import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-lea
 import { BEHAVIORS, COUNT_OPTIONS, getBehavior } from '../data/reportTypes.js';
 import { addSighting, resizePhoto } from '../data/sightingsService.js';
 import { geocodeAddress } from '../data/geocode.js';
-import { loadAreas, loadCounties, areaForPoint, isOutsideSarasota, OTHER_AREA, NEAR_SARASOTA } from '../data/areas.js';
+import { loadAreas, loadCounties, areaForPoint, isOutsideSarasota, isInManatee, OTHER_AREA, NEAR_SARASOTA, MANATEE } from '../data/areas.js';
 import { pinIcon, SARASOTA_CENTER } from '../components/SightingsMap.jsx';
 import { Camera, Crosshair } from '../components/Icons.jsx';
 
@@ -132,6 +132,7 @@ export default function ReportPage() {
       const [areas, counties] = await Promise.all([loadAreas(), loadCounties()]);
       const area = areas.length ? areaForPoint(areas, position.lat, position.lng) : OTHER_AREA;
       if (area !== OTHER_AREA) place = area;
+      else if (isInManatee(counties, position.lat, position.lng)) place = MANATEE;
       else place = isOutsideSarasota(areas, counties, position.lat, position.lng) ? NEAR_SARASOTA : 'Sarasota County';
     }
     let saved;

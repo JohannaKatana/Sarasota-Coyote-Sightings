@@ -49,6 +49,7 @@ export function areaForPoint(areas, lat, lng) {
 // US Census Bureau cartographic boundaries, public/data/county-boundaries.geojson.
 
 export const NEAR_SARASOTA = 'Near Sarasota County';
+export const MANATEE = 'Manatee County';
 
 let countyCache = null;
 
@@ -81,8 +82,14 @@ export function isOutsideSarasota(areas, counties, lat, lng) {
   return areas.length ? areaForPoint(areas, lat, lng) === OTHER_AREA : false;
 }
 
-/** The place name to show for a report. */
+/** True when a pin is inside Manatee County. */
+export function isInManatee(counties, lat, lng) {
+  return inCounty(counties, 'Manatee County', lat, lng);
+}
+
+/** The place name to show for a report. Any pin in Manatee County shows "Manatee County". */
 export function placeFor(s, areas, counties) {
+  if (isInManatee(counties, s.lat, s.lng)) return MANATEE;
   const typed = (s.neighborhood || '').trim();
   const generic = !typed || /^sarasota county$/i.test(typed);
   if (generic && isOutsideSarasota(areas, counties, s.lat, s.lng)) return NEAR_SARASOTA;
@@ -91,5 +98,5 @@ export function placeFor(s, areas, counties) {
 
 /** Headline for a report page: "Near Southgate", or "Near Sarasota County". */
 export function headlineFor(place) {
-  return /^near /i.test(place) ? place : `Near ${place}`;
+  return /^near /i.test(place) || place === MANATEE ? place : `Near ${place}`;
 }

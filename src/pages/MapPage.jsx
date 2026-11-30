@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import SightingsMap from '../components/SightingsMap.jsx';
 import useSightings, { withinDays } from '../hooks/useSightings.js';
 import { LEGEND, getType } from '../data/reportTypes.js';
-import { loadAreas, loadCounties, areaForPoint, isOutsideSarasota, OTHER_AREA, NEAR_SARASOTA } from '../data/areas.js';
+import { loadAreas, loadCounties, areaForPoint, isOutsideSarasota, isInManatee, OTHER_AREA, NEAR_SARASOTA, MANATEE } from '../data/areas.js';
 import useFwcReports from '../hooks/useFwcReports.js';
 import { withinDaysFwc } from '../data/fwcService.js';
 
@@ -39,7 +39,8 @@ export default function MapPage() {
     if (areas.length)
       [...sightings, ...fwcReports].forEach((s) => {
         let a = areaForPoint(areas, s.lat, s.lng);
-        if (a === OTHER_AREA && isOutsideSarasota(areas, counties, s.lat, s.lng)) a = NEAR_SARASOTA;
+        if (isInManatee(counties, s.lat, s.lng)) a = MANATEE;
+        else if (a === OTHER_AREA && isOutsideSarasota(areas, counties, s.lat, s.lng)) a = NEAR_SARASOTA;
         map.set(s.id, a);
       });
     return map;
@@ -111,7 +112,8 @@ export default function MapPage() {
               <option key={a.name}>{a.name}</option>
             ))}
             {areas.length > 0 && <option>{OTHER_AREA}</option>}
-            {areas.length > 0 && <option value={NEAR_SARASOTA}>Near Sarasota County (outside the county)</option>}
+            {areas.length > 0 && <option>{MANATEE}</option>}
+            {areas.length > 0 && <option value={NEAR_SARASOTA}>Near Sarasota County (other counties)</option>}
           </select>
         </label>
 
