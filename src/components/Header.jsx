@@ -29,10 +29,10 @@ export default function Header() {
           {open ? <Close /> : <Menu />}
         </button>
         <nav id="site-nav" className={`site-nav${open ? ' open' : ''}`} aria-label="Main">
+          <NavLink to="/about">About</NavLink>
           <NavLink to="/map">Map</NavLink>
           <NavLink to="/recent">Recent Reports</NavLink>
           <NavLink to="/living-with-coyotes">Living with Coyotes FAQ</NavLink>
-          <NavLink to="/about">About</NavLink>
           <Link to="/report" className="btn btn--accent">
             Report a Sighting
           </Link>
