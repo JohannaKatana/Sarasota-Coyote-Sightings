@@ -164,7 +164,7 @@ export default function ReportPage() {
       <h1 className="page-title">Report a coyote sighting in Sarasota</h1>
       <p className="page-intro">Help document coyote activity across Sarasota County.</p>
       <p className="small-note" style={{ margin: '-16px 0 28px' }}>
-        This site doesn’t notify any agency. If you’re concerned about an injured or unusually bold coyote, you may contact the FWC directly.
+        This site doesn’t notify any agency.
       </p>
 
       <form className="form" onSubmit={onSubmit} noValidate>
