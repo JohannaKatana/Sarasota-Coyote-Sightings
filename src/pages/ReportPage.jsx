@@ -297,7 +297,7 @@ export default function ReportPage() {
             </button>
           )}
           <p className="small-note">
-            Photos may be shared with local media or wildlife agencies. Your name and email are never shared.
+            Photos may be used by local news outlets or wildlife agencies. Your name and email are never shared.
           </p>
         </fieldset>
 
