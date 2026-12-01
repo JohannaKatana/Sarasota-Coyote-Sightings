@@ -73,9 +73,18 @@ export default function SightingPage() {
 
   return (
     <>
-      <div className="detail-hero">
+      <div className={`detail-hero${sighting.photo ? ' detail-hero--photo' : ''}`}>
         {sighting.photo ? (
-          <img src={sighting.photo} alt={`Photo of the coyote reported ${headlineFor(sighting.place || 'Sarasota County').toLowerCase()}`} />
+          <>
+            {/* Blurred copy fills the sides; the real photo is shown whole, never cropped */}
+            <img className="detail-hero__backdrop" src={sighting.photo} alt="" aria-hidden="true" />
+            <a href={sighting.photo} target="_blank" rel="noreferrer" className="detail-hero__full">
+              <img
+                src={sighting.photo}
+                alt={`Photo of the coyote reported ${headlineFor(sighting.place || 'Sarasota County').toLowerCase()}`}
+              />
+            </a>
+          </>
         ) : (
           <>
             <img src={DEFAULT_PHOTO} alt="A coyote (stock photo)" />
