@@ -58,7 +58,7 @@ export default function ContactPage() {
     <div className="page-narrow">
       <h1 className="page-title">Contact us</h1>
       <p className="page-intro">
-        Questions, suggestions, or a report that needs a second look? Send a message and we’ll get back to you.
+        Questions, suggestions, or would you like to get involved? Send a message and we’ll get back to you.
       </p>
 
       {!ACCESS_KEY ? (
