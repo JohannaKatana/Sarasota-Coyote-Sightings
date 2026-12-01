@@ -30,7 +30,7 @@ export default function Header() {
         </button>
         <nav id="site-nav" className={`site-nav${open ? ' open' : ''}`} aria-label="Main">
           <NavLink to="/about">About</NavLink>
-          <NavLink to="/map">Map</NavLink>
+          <NavLink to="/map">Interactive Map</NavLink>
           <NavLink to="/recent">Recent Reports</NavLink>
           <NavLink to="/living-with-coyotes">Living with Coyotes FAQ</NavLink>
           <Link to="/report" className="btn btn--accent">
