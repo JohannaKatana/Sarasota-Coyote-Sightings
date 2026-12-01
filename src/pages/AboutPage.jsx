@@ -17,6 +17,7 @@ export default function AboutPage() {
         <li>Your email is never shown publicly and is only used if we need to follow up.</li>
         <li>Locations are rounded to about a block on the public map so no one’s home is pinpointed.</li>
         <li>Location data (GPS) is removed from photos before they are saved.</li>
+        <li>Photos may be shared with local media or wildlife agencies. Your email is never shared.</li>
         <li>Every report is reviewed before it appears on the public map.</li>
       </ul>
 

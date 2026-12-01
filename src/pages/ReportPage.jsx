@@ -296,6 +296,9 @@ export default function ReportPage() {
               <span className="dropzone__sub">Location data is stripped from your photo before it’s saved.</span>
             </button>
           )}
+          <p className="small-note">
+            Photos may be shared with local media or wildlife agencies. Your name and email are never shared.
+          </p>
         </fieldset>
 
         <label className="field">
