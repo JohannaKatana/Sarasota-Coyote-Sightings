@@ -53,7 +53,7 @@ export default function HomePage() {
               in Sarasota?
             </h1>
             <p className="hero__tagline">Local Sightings. Shared Awareness.</p>
-            <p className="hero__lead">Help your neighbors stay informed about local wildlife activity.</p>
+            <p className="hero__lead">Learn, share and stay informed about the local coyote population.</p>
             <div className="hero__actions">
               <Link to="/report" className="btn btn--primary">
                 Report a Sighting <ArrowRight />
