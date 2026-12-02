@@ -38,7 +38,8 @@ export default function AboutPage() {
 
       <h2 id="contact">Contact</h2>
       <p>
-        To flag a report, suggest an improvement or get in touch, use our <Link to="/contact">contact form</Link>.
+        Questions, suggestions, or would you like to get involved? <Link to="/contact">Send a message</Link> and we’ll get
+        back to you.
       </p>
     </div>
   );
