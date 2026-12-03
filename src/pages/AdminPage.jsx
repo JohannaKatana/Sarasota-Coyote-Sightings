@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase, isLive } from '../data/supabaseClient.js';
-import { adminDelete, adminListReports, adminSetStatus } from '../data/sightingsService.js';
+import { adminDelete, adminListReports, adminReplacePhoto, adminSetStatus, resizePhoto } from '../data/sightingsService.js';
 import { getType, reportLabel } from '../data/reportTypes.js';
 import { coyoteCount, formatDateTime, timeAgo } from '../utils/format.js';
 
@@ -50,6 +50,7 @@ function SignIn() {
 
 function ReportCard({ s, tab, onChange }) {
   const [busy, setBusy] = useState(false);
+  const photoInput = useRef(null);
   const type = getType(s.type);
 
   async function act(fn) {
@@ -97,6 +98,29 @@ function ReportCard({ s, tab, onChange }) {
           {tab === 'approved' && ` · ${s.confirmations} “saw it too”`}
         </div>
         <div className="admin-card__actions">
+          <input
+            ref={photoInput}
+            type="file"
+            accept="image/*"
+            className="visually-hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) act(async () => adminReplacePhoto(s, await resizePhoto(file)));
+            }}
+          />
+          <button className="btn btn--outline" disabled={busy} onClick={() => photoInput.current?.click()}>
+            {s.photo ? 'Replace photo' : 'Add photo'}
+          </button>
+          {s.photo && (
+            <button
+              className="btn btn--outline"
+              disabled={busy}
+              onClick={() => window.confirm('Remove this photo? The report will show the stock photo instead.') && act(() => adminReplacePhoto(s, null))}
+            >
+              Remove photo
+            </button>
+          )}
           {tab !== 'approved' && (
             <button className="btn btn--primary" disabled={busy} onClick={() => act(() => adminSetStatus(s.id, 'approved'))}>
               Approve

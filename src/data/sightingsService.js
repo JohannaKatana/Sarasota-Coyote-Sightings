@@ -249,6 +249,25 @@ export async function adminSetStatus(id, status) {
   if (error) throw error;
 }
 
+/** Admin: swap a report's photo (or remove it with dataUrl = null). */
+export async function adminReplacePhoto(sighting, dataUrl) {
+  let photoUrl = null;
+  if (dataUrl) {
+    const blob = await dataUrlToBlob(dataUrl);
+    const path = `${sighting.id}-${Date.now().toString(36)}.jpg`;
+    const { error: upErr } = await supabase.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
+    if (upErr) throw upErr;
+    photoUrl = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+  const { error } = await supabase.from('sightings').update({ photo_url: photoUrl }).eq('id', sighting.id);
+  if (error) throw error;
+  // Tidy up: remove the old file from storage
+  if (sighting.photo?.includes(`/${PHOTO_BUCKET}/`)) {
+    const oldPath = sighting.photo.split(`/${PHOTO_BUCKET}/`)[1];
+    await supabase.storage.from(PHOTO_BUCKET).remove([oldPath]);
+  }
+}
+
 export async function adminDelete(sighting) {
   if (sighting.photo?.includes(`/${PHOTO_BUCKET}/`)) {
     const path = sighting.photo.split(`/${PHOTO_BUCKET}/`)[1];
